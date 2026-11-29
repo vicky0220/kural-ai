@@ -105,6 +105,13 @@ def _is_payment_mode_only_followup(cleaned_in: str, intent: str, payment_mode: s
     """
     if not LAST_COMMITTED_TXN or (time.time() - LAST_COMMITTED_TXN.get("epoch", 0.0)) > 120.0:
         return False
+    lowered_all = cleaned_in.lower()
+    has_both_modes = (
+        any(w in lowered_all for w in ["cash", "नकद", "कैश", "ரொக்கம்"])
+        and any(w in lowered_all for w in ["gpay", "google pay", "upi", "paytm", "phonepe", "online", "qr"])
+    )
+    if has_both_modes and vp._extract_amounts(cleaned_in):
+        return False
     if intent == "PAYMENT_MODE_UPDATE":
         return True
     if intent != "SALE":
@@ -352,6 +359,10 @@ def process_transcript(
 
         # 0b. Buffer unpriced item lists (prevents double-counting when total is spoken next)
         if intent == "ORDER_LISTING" or (intent in ("SALE", "CREDIT_UDHAAR", "OFFSET_ADJUSTMENT") and amount <= 0):
+            if len(cleaned_in.split()) <= 1 and not vp._extract_amounts(cleaned_in) and not sku_id:
+                ledger.log_session_event(source, cleaned_in, "CHATTER", "ignored_1word_noise", detected_lang, provider, en_transcript)
+                results.append({"intent": "CHATTER", "status": "ignored_1word_noise"})
+                continue
             RECENT_CONTEXT.append({
                 "epoch": time.time(), "ts": datetime.now().strftime("%H:%M:%S"),
                 "transcript": cleaned_in, "intent": "ORDER_LISTING", "txn_id": None, "amount": 0.0,
@@ -379,9 +390,30 @@ def process_transcript(
             results.append({"intent": intent, "status": "ignored_silent"})
             continue
 
-        # 2. Multilingual UPI Soundbox Echo
+        # 2. Multilingual UPI Soundbox Echo (reconciles logged sale OR confirms open buffered order)
         if intent == "UPI_CONFIRMATION_ECHO":
             rec = ledger.reconcile_upi_echo(amount if amount > 0 else None)
+            if not rec and amount > 0:
+                pending_orders = [c for c in ctx if c.get("intent") == "ORDER_LISTING"]
+                if pending_orders:
+                    order_label = pending_orders[-1].get("transcript", "Counter Order")[:60]
+                    sale = ledger.log_sale(
+                        item_name=order_label, sku_id="MISC_ITEM", qty=1,
+                        amount=amount, payment_mode="UPI", raw_transcript=cleaned_in,
+                    )
+                    _clear_buffered_orders()
+                    LAST_COMMITTED_TXN.clear()
+                    LAST_COMMITTED_TXN.update({
+                        "txn_id": sale["txn_id"], "epoch": time.time(),
+                        "amount": amount, "payment_mode": "UPI",
+                    })
+                    ledger.log_session_event(
+                        source, cleaned_in, "SALE",
+                        f"confirmed_by_upi_echo: txn_id={sale['txn_id']} · ₹{amount} (UPI)",
+                        detected_lang, provider, en_transcript,
+                    )
+                    results.append({"intent": "SALE", "status": "confirmed_by_upi_echo", "details": sale})
+                    continue
             ledger.log_session_event(source, cleaned_in, intent, f"reconciled:{rec}", detected_lang, provider, en_transcript)
             results.append({"intent": intent, "status": "reconciled_silent", "details": rec})
             continue

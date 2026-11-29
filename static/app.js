@@ -220,7 +220,7 @@ async function startSoundbox() {
         speechBuffers.push(copy);
         const silenceDur = now - lastVoiceMs;
         const totalDur = now - speechStartMs;
-        if (silenceDur >= 1500 || totalDur >= 15000) {
+        if (silenceDur >= 2000 || totalDur >= 15000) {
           isCapturingSpeech = false;
           const captured = speechBuffers;
           speechBuffers = [];
