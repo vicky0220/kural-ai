@@ -19,11 +19,23 @@ def _fmt_rs(val: float) -> str:
     return f"{int(v)}" if v.is_integer() else f"{v:.2f}"
 
 
+def _effective_txn_amt(txn: Dict) -> float:
+    total = float(txn.get("amount", 0) or 0)
+    if txn.get("intent") == "CREDIT_UDHAAR":
+        credit = float(txn.get("credit_amount") or 0)
+        paid = float(txn.get("paid_amount") or 0)
+        if credit > 0:
+            return credit
+        if 0 < paid < total:
+            return round(total - paid, 2)
+    return total
+
+
 def build_owner_txn_alert(txn: Dict, lang: str = "ta-IN", shop_name: str = "Kural Kirana") -> Dict:
     intent = txn.get("intent", "")
     cust = txn.get("customer_name") or "Customer"
     item = txn.get("item_name") or "Item"
-    amt = _fmt_rs(txn.get("amount", 0))
+    amt = _fmt_rs(_effective_txn_amt(txn))
     bal_after = txn.get("customer_balance_after")
     bal_str = _fmt_rs(abs(bal_after)) if bal_after is not None else "0"
 
@@ -343,7 +355,7 @@ def build_closing_digest(summary: Dict, lang: str = "ta-IN") -> Dict:
 def build_customer_receipt(txn: Dict, lang: str = "ta-IN", shop_name: str = "Sri Murugan Stores") -> Dict:
     cust = txn.get("customer_name") or "Customer"
     item = txn.get("item_name") or "Item"
-    amt = _fmt_rs(txn.get("amount", 0))
+    amt = _fmt_rs(_effective_txn_amt(txn))
     bal = _fmt_rs(abs(txn.get("customer_balance_after") or 0))
     intent = txn.get("intent", "")
 

@@ -732,7 +732,15 @@ def build_soundbox_english(intent: str, details: Dict, quiet_mode: bool = False)
     if quiet_mode and intent not in ("AMBIGUOUS_CUSTOMER", "HIGH_VALUE_CONFIRM", "QUERY_SUMMARY", "QUERY_CUSTOMER_BALANCE"):
         return ""
 
-    raw_amt = float(details.get("amount", details.get("new_amount", 0)) or 0)
+    _total_amt = float(details.get("amount", details.get("new_amount", 0)) or 0)
+    _credit_amt = float(details.get("credit_amount") or 0)
+    _paid_amt = float(details.get("paid_amount") or 0)
+    if intent == "CREDIT_UDHAAR" and _credit_amt > 0:
+        raw_amt = _credit_amt
+    elif intent == "CREDIT_UDHAAR" and 0 < _paid_amt < _total_amt:
+        raw_amt = round(_total_amt - _paid_amt, 2)
+    else:
+        raw_amt = _total_amt
     amt = int(raw_amt) if raw_amt.is_integer() else raw_amt
     cust = details.get("customer_name") or "Customer"
 
@@ -794,7 +802,15 @@ def build_soundbox_reply(
     if lang not in ("ta-IN", "hi-IN"):
         return build_soundbox_english(intent, details, quiet_mode)
 
-    raw_amt = float(details.get("amount", details.get("new_amount", 0)) or 0)
+    _total_amt = float(details.get("amount", details.get("new_amount", 0)) or 0)
+    _credit_amt = float(details.get("credit_amount") or 0)
+    _paid_amt = float(details.get("paid_amount") or 0)
+    if intent == "CREDIT_UDHAAR" and _credit_amt > 0:
+        raw_amt = _credit_amt
+    elif intent == "CREDIT_UDHAAR" and 0 < _paid_amt < _total_amt:
+        raw_amt = round(_total_amt - _paid_amt, 2)
+    else:
+        raw_amt = _total_amt
     amt = int(raw_amt) if raw_amt.is_integer() else raw_amt
     cust = details.get("customer_name") or ""
 
