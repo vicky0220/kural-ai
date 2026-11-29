@@ -1,0 +1,16 @@
+@"
+.env
+env.back
+*.db
+*.db-wal
+*.db-shm
+data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+"@ | Set-Content -Path .\.gitignore -Encoding utf8
+test_kural.wav
+test_sarvam.py

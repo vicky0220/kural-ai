@@ -1,0 +1,16 @@
+services:
+  kural-ai:
+    build: .
+    container_name: kural-ai
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - KURAL_DB_PATH=/app/data/kural.db
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - GOOGLE_CLOUD_PROJECT=${GOOGLE_CLOUD_PROJECT:-}
+      - GOOGLE_CLOUD_LOCATION=${GOOGLE_CLOUD_LOCATION:-global}
+      - KURAL_GEMINI_MODEL=${KURAL_GEMINI_MODEL:-gemini-3.5-flash}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
