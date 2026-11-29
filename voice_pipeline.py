@@ -5,7 +5,7 @@ Kural AI — Multi-Provider Voice & Domain Reasoning Pipeline
 - TTS: Sarvam AI `bulbul:v4-flash` (natural Indian-language Soundbox & WhatsApp voice notes)
 - Fallback: 100% zero-key local Python parser with English judge summaries
 """
-
+import base64
 import json
 import os
 import re
@@ -115,14 +115,46 @@ def transcribe_audio(audio_bytes: bytes, filename: str = "clip.wav") -> Tuple[st
         return "", "ta-IN", f"sarvam_error: {type(e).__name__}"
 
 
+_OFFLINE_AUDIO_RULES = [
+    ("Anamika", "anamika_udhaar.wav"),
+    ("Lakshmi", "lakshmi_offset.wav"),
+    ("Karthik", "karthik_ambig.wav"),
+]
+
+_OFFLINE_DIGEST_BY_LANG = {
+    "ta-IN": "digest_ta.wav",
+    "hi-IN": "digest_hi.wav",
+    "te-IN": "digest_te.wav",
+    "mr-IN": "digest_mr.wav",
+}
+
+
+def _load_offline_clip_b64(text: str, language_code: str = "ta-IN") -> Optional[str]:
+    """Serve pre-rendered Sarvam demo audio in zero-key Offline Mode."""
+    filename = None
+    for keyword, fname in _OFFLINE_AUDIO_RULES:
+        if keyword in text:
+            filename = fname
+            break
+    if not filename and len(text) > 75:
+        filename = _OFFLINE_DIGEST_BY_LANG.get(language_code, "digest_ta.wav")
+    if not filename:
+        return None
+    path = os.path.join("static", "offline_audio", filename)
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as f:
+        return base64.b64encode(f.read()).decode("ascii")
+
+
 def synthesize_speech_b64(text: str, language_code: str = "ta-IN") -> Optional[str]:
-    """Generate native Indian-language audio via Sarvam bulbul:v4-flash."""
+    """Generate native Indian-language audio via Sarvam bulbul:v4-flash (with pre-rendered offline clips)."""
     cleaned = (text or "").strip()
     if not cleaned:
         return None
     client = _get_sarvam_client()
     if not client:
-        return None
+        return _load_offline_clip_b64(cleaned, language_code)
 
     lang = language_code if language_code in SUPPORTED_LANGS else "en-IN"
     try:
