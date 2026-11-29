@@ -525,6 +525,17 @@ def amend_last_transaction(
     }
 
 
+def void_transaction_by_id(txn_id: int) -> bool:
+    """Void a specific committed transaction in place (used when converting CASH sale -> CREDIT_UDHAAR)."""
+    conn = _get_conn()
+    cur = conn.cursor()
+    cur.execute("UPDATE transactions SET is_voided = 1 WHERE id = ? AND is_voided = 0", (txn_id,))
+    changed = cur.rowcount > 0
+    conn.commit()
+    conn.close()
+    return changed
+
+
 def update_transaction_payment_mode(txn_id: int, new_mode: str) -> Optional[Dict]:
     """
     Update ONLY the payment_mode (e.g. CASH -> UPI) of a recently committed transaction in place.

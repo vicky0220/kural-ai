@@ -231,6 +231,25 @@ def _try_resolve_pending(transcript: str, lang: str, quiet_mode: bool, source: s
         else:
             PENDING_CONFIRMATION = None
             return None
+    elif ptype == "MISSING_CREDIT_CUSTOMER":
+        import re as _re
+        cleaned_name = transcript
+        for noise in [
+            "name", "per", "peru", "பெயர்", "பேர்", "naam", "नाम", "account", "khata", "khate",
+            "கணக்கில்", "கணக்குல", "வச்சுக்கோங்க", "வச்சுக்கோ", "போடுங்க", "சேருங்க",
+            "खाते", "में", "लिख", "दो", "add", "to", "credit", "udhaar", "udhar", "கடன்",
+        ]:
+            cleaned_name = _re.sub(rf"(?i)\b{_re.escape(noise)}\b", " ", cleaned_name)
+        cleaned_name = _re.sub(r"[.,!?;:₹\d]+", " ", cleaned_name).strip()
+        cleaned_name = " ".join(cleaned_name.split()[:3])
+        if not cleaned_name:
+            PENDING_CONFIRMATION = None
+            return None
+        ev["customer_name"] = cleaned_name.title() if cleaned_name.isascii() else cleaned_name
+        old_id = PENDING_CONFIRMATION.get("old_txn_id")
+        if old_id:
+            ledger.void_transaction_by_id(old_id)
+        PENDING_CONFIRMATION = None
 
     txn = ledger.record_transaction(
         intent=ev["intent"], item_name=ev["item_name"], amount=ev["amount"],
@@ -330,22 +349,67 @@ def process_transcript(
 
         # 0a. In-place payment mode follow-up (e.g., "Okay நான் GPay பண்ணிடுறேன்" after "மொத்தம் ₹30")
         if _is_payment_mode_only_followup(cleaned_in, intent, payment_mode):
-            target_mode = payment_mode
-            if any(w in cleaned_in.lower() for w in ["gpay", "google pay", "upi", "paytm", "phonepe", "online", "qr"]):
-                target_mode = "UPI"
-            elif any(w in cleaned_in.lower() for w in ["cash", "ரொக்கம்"]):
-                target_mode = "CASH"
-            updated = ledger.update_transaction_payment_mode(LAST_COMMITTED_TXN["txn_id"], target_mode)
-            if updated:
-                LAST_COMMITTED_TXN["payment_mode"] = updated["payment_mode"]
-                LAST_COMMITTED_TXN["epoch"] = time.time()
-                ledger.log_session_event(
-                    source, cleaned_in, "PAYMENT_MODE_UPDATE",
-                    f"txn_id={updated['txn_id']} · {updated['item_name']} · ₹{updated['amount']} ({updated['old_mode']} → {updated['payment_mode']})",
-                    detected_lang, provider, en_transcript,
-                )
-                results.append({"intent": "PAYMENT_MODE_UPDATE", "status": "updated_payment_mode", "details": updated})
-                continue
+            low_in = cleaned_in.lower()
+            is_credit_switch = (
+                payment_mode in ("CREDIT", "UDHAAR")
+                or any(w in low_in for w in ["credit", "udhaar", "udhar", "kadan", "கடன்", "उधार", "அப்புறம் தரேன்", "அப்புறமா தரேன்", "baad mein"])
+            )
+            if is_credit_switch:
+                prev_txn_id = LAST_COMMITTED_TXN["txn_id"]
+                prev_item = LAST_COMMITTED_TXN.get("item_name") or item_name
+                prev_amt = float(LAST_COMMITTED_TXN.get("amount") or amount or 0.0)
+                if cust_raw:
+                    ledger.void_transaction_by_id(prev_txn_id)
+                    intent = "CREDIT_UDHAAR"
+                    item_name = prev_item
+                    sku_id = "MISC_ITEM"
+                    qty = 1.0
+                    amount = prev_amt
+                    payment_mode = "CREDIT"
+                else:
+                    PENDING_CONFIRMATION = {
+                        "type": "MISSING_CREDIT_CUSTOMER", "epoch": time.time(), "lang": detected_lang,
+                        "old_txn_id": prev_txn_id,
+                        "event": {
+                            "intent": "CREDIT_UDHAAR", "item_name": prev_item, "sku_id": "MISC_ITEM", "qty": 1.0,
+                            "amount": prev_amt, "customer_name": "", "payment_mode": "CREDIT",
+                            "paid_amount": None, "credit_amount": prev_amt,
+                            "raw_transcript": cleaned_in, "weather": weather,
+                        },
+                    }
+                    amt_i = int(prev_amt) if prev_amt.is_integer() else prev_amt
+                    if detected_lang == "hi-IN":
+                        ask = f"{amt_i} रुपये उधार किसके खाते में लिखना है?"
+                    elif detected_lang == "ta-IN":
+                        ask = f"{amt_i} ரூபாய் கடன் யார் கணக்கில் சேர்க்க வேண்டும்?"
+                    else:
+                        ask = f"Whose account should I add ₹{amt_i} credit to?"
+                    soundbox_texts.append(ask)
+                    soundbox_en_texts.append(f"Whose account should I add ₹{amt_i} credit to?")
+                    ledger.log_session_event(
+                        source, cleaned_in, "MISSING_CREDIT_CUSTOMER",
+                        f"paused_credit_conversion: txn_id={prev_txn_id} · ₹{amt_i} (waiting for customer name)",
+                        detected_lang, provider, en_transcript,
+                    )
+                    results.append({"intent": "MISSING_CREDIT_CUSTOMER", "status": "customer_name_required", "amount": prev_amt})
+                    continue
+            else:
+                target_mode = payment_mode
+                if any(w in low_in for w in ["gpay", "google pay", "upi", "paytm", "phonepe", "online", "qr"]):
+                    target_mode = "UPI"
+                elif any(w in low_in for w in ["cash", "ரொக்கம்"]):
+                    target_mode = "CASH"
+                updated = ledger.update_transaction_payment_mode(LAST_COMMITTED_TXN["txn_id"], target_mode)
+                if updated:
+                    LAST_COMMITTED_TXN["payment_mode"] = updated["payment_mode"]
+                    LAST_COMMITTED_TXN["epoch"] = time.time()
+                    ledger.log_session_event(
+                        source, cleaned_in, "PAYMENT_MODE_UPDATE",
+                        f"txn_id={updated['txn_id']} · {updated['item_name']} · ₹{updated['amount']} ({updated['old_mode']} → {updated['payment_mode']})",
+                        detected_lang, provider, en_transcript,
+                    )
+                    results.append({"intent": "PAYMENT_MODE_UPDATE", "status": "updated_payment_mode", "details": updated})
+                    continue
 
         # Never allow an orphaned PAYMENT_MODE_UPDATE (>120s or no prior txn) to fall through and write a ₹0 row
         if intent == "PAYMENT_MODE_UPDATE":
