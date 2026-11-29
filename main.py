@@ -112,6 +112,14 @@ def _is_payment_mode_only_followup(cleaned_in: str, intent: str, payment_mode: s
     )
     if has_both_modes and vp._extract_amounts(cleaned_in):
         return False
+    has_credit_cue = any(
+        w in lowered_all for w in [
+            "credit", "udhaar", "udhar", "kadan", "கடன்", "उधार",
+            "account", "கணக்கு", "khata", "அப்புறம் தரேன்", "அப்புறமா தரேன்", "baad mein",
+        ]
+    )
+    if intent in ("PAYMENT_MODE_UPDATE", "AMEND_LAST", "CREDIT_UDHAAR", "SALE") and has_credit_cue and not vp._extract_amounts(cleaned_in):
+        return True
     if intent == "PAYMENT_MODE_UPDATE":
         return True
     if intent != "SALE":
@@ -352,7 +360,7 @@ def process_transcript(
             low_in = cleaned_in.lower()
             is_credit_switch = (
                 payment_mode in ("CREDIT", "UDHAAR")
-                or any(w in low_in for w in ["credit", "udhaar", "udhar", "kadan", "கடன்", "उधार", "அப்புறம் தரேன்", "அப்புறமா தரேன்", "baad mein"])
+                or any(w in low_in for w in ["credit", "udhaar", "udhar", "kadan", "கடன்", "उधार", "account", "கணக்கு", "khata", "அப்புறம் தரேன்", "அப்புறமா தரேன்", "baad mein"])
             )
             if is_credit_switch:
                 prev_txn_id = LAST_COMMITTED_TXN["txn_id"]
