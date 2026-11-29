@@ -126,6 +126,9 @@ _OFFLINE_DIGEST_BY_LANG = {
     "hi-IN": "digest_hi.wav",
     "te-IN": "digest_te.wav",
     "mr-IN": "digest_mr.wav",
+    "ml-IN": "digest_ml.wav",
+    "kn-IN": "digest_kn.wav",
+    "en-IN": "digest_en.wav",
 }
 
 
