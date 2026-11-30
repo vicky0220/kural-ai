@@ -8,6 +8,8 @@ import io
 import os
 import sqlite3
 from datetime import datetime
+from datetime import timezone as _kural_tz, timedelta as _kural_td
+_IST = _kural_tz(_kural_td(hours=5, minutes=30))
 from typing import Dict, List, Optional, Tuple
 
 import kirana_kb as kb
@@ -147,7 +149,7 @@ def init_db(force_reseed: bool = False) -> None:
                 ),
             )
 
-    now_iso = datetime.now().isoformat(timespec="seconds")
+    now_iso = datetime.now(_IST).isoformat(timespec="seconds")
     if cur.execute("SELECT COUNT(*) FROM customers").fetchone()[0] == 0:
         demo_karthiks = [
             ("Karthik (2nd Street)", "", 0.0, "ta-IN", "Demo duplicate-name check"),
@@ -215,7 +217,7 @@ def log_session_event(
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            datetime.now().isoformat(timespec="seconds"),
+            datetime.now(_IST).isoformat(timespec="seconds"),
             source, language, transcript, english_transcript, intent, action_taken, provider,
         ),
     )
@@ -256,7 +258,7 @@ def _ensure_customer(conn: sqlite3.Connection, name: str, language: str = "ta-IN
     row = conn.execute("SELECT * FROM customers WHERE LOWER(name) = LOWER(?)", (name,)).fetchone()
     if row:
         return dict(row)
-    now_iso = datetime.now().isoformat(timespec="seconds")
+    now_iso = datetime.now(_IST).isoformat(timespec="seconds")
     conn.execute(
         "INSERT INTO customers (name, phone, balance, language, notes, updated_at) VALUES (?, '', 0.0, ?, 'Added by voice', ?)",
         (name.title(), language, now_iso),
@@ -286,7 +288,7 @@ def record_transaction(
     """
     conn = _get_conn()
     cur = conn.cursor()
-    now = datetime.now()
+    now = datetime.now(_IST)
     now_iso = now.isoformat(timespec="seconds")
 
     sku_row = cur.execute("SELECT * FROM inventory WHERE sku_id = ?", (sku_id,)).fetchone()
@@ -419,7 +421,7 @@ def record_lost_sale(
     else:
         est_lost_revenue = round(float(est_lost_revenue), 2)
 
-    now = datetime.now()
+    now = datetime.now(_IST)
     conn = _get_conn()
     cur = conn.cursor()
     cur.execute(
@@ -498,7 +500,7 @@ def amend_last_transaction(
         customer_after = round(float(cust["balance"]) + delta, 2)
         cur.execute(
             "UPDATE customers SET balance = ?, updated_at = ? WHERE id = ?",
-            (customer_after, datetime.now().isoformat(timespec="seconds"), cust["id"]),
+            (customer_after, datetime.now(_IST).isoformat(timespec="seconds"), cust["id"]),
         )
         updated_cust = cust["name"]
 
@@ -611,7 +613,7 @@ def undo_last_transaction() -> Optional[Dict]:
             customer_after = round(float(cust["balance"]) - float(txn["credit_amount"]), 2)
             cur.execute(
                 "UPDATE customers SET balance = ?, updated_at = ? WHERE id = ?",
-                (customer_after, datetime.now().isoformat(timespec="seconds"), cust["id"]),
+                (customer_after, datetime.now(_IST).isoformat(timespec="seconds"), cust["id"]),
             )
 
     if txn["intent"] in ("SALE", "CREDIT_UDHAAR", "OFFSET_ADJUSTMENT", "BRAND_SUBSTITUTION") and txn["sku_id"] != "MISC_ITEM":

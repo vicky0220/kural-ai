@@ -8,6 +8,8 @@ in-place PAYMENT_MODE_UPDATE, unanchored MISC_ITEM casual-number guardrail,
 import os
 import time
 from datetime import datetime
+from datetime import timezone as _kural_tz, timedelta as _kural_td
+_IST = _kural_tz(_kural_td(hours=5, minutes=30))
 from typing import Dict, List, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
@@ -436,7 +438,7 @@ def process_transcript(
                 results.append({"intent": "CHATTER", "status": "ignored_1word_noise"})
                 continue
             RECENT_CONTEXT.append({
-                "epoch": time.time(), "ts": datetime.now().strftime("%H:%M:%S"),
+                "epoch": time.time(), "ts": datetime.now(_IST).strftime("%H:%M:%S"),
                 "transcript": cleaned_in, "intent": "ORDER_LISTING", "txn_id": None, "amount": 0.0,
             })
             ledger.log_session_event(
@@ -528,7 +530,7 @@ def process_transcript(
             )
             results.append({"intent": intent, "status": "logged_silent", "details": txn, "stockout_flag": lost})
             RECENT_CONTEXT.append({
-                "epoch": time.time(), "ts": datetime.now().strftime("%H:%M:%S"),
+                "epoch": time.time(), "ts": datetime.now(_IST).strftime("%H:%M:%S"),
                 "transcript": cleaned_in, "intent": intent, "txn_id": txn["txn_id"],
                 "amount": amount, "item_name": txn["item_name"], "payment_mode": txn["payment_mode"],
             })
@@ -694,7 +696,7 @@ def process_transcript(
             "amount": txn["amount"], "payment_mode": txn["payment_mode"], "epoch": time.time(),
         }
         RECENT_CONTEXT.append({
-            "epoch": time.time(), "ts": datetime.now().strftime("%H:%M:%S"),
+            "epoch": time.time(), "ts": datetime.now(_IST).strftime("%H:%M:%S"),
             "transcript": cleaned_in, "intent": intent, "txn_id": txn["txn_id"],
             "amount": txn["amount"], "item_name": txn["item_name"], "payment_mode": txn["payment_mode"],
         })
