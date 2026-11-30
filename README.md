@@ -13,3 +13,14 @@ Boots cleanly with **zero API keys** into **Offline Demo Mode** using the built-
 
 ```bash
 docker compose up --build
+## Environment Variables & API Keys
+
+Kural AI runs in **Zero-Key Offline Mode** out of the box via `docker compose up` (using deterministic local parsing and pre-rendered 7-language Sarvam audio clips). To enable live cloud STT/TTS and Vertex AI Gemini extraction, set the following optional variables in a local `.env` file (do not commit `.env`):
+
+| Variable | Required? | Description |
+| :--- | :--- | :--- |
+| `SARVAM_API_KEY` | Optional (Live Voice) | API key for Sarvam AI `saaras:v4` STT and `bulbul:v4-flash` TTS across 7 Indian languages. |
+| `GOOGLE_CLOUD_PROJECT` | Optional (Live LLM) | Google Cloud project ID for Vertex AI Gemini intent parsing (falls back to local parser if unset). |
+| `GOOGLE_CLOUD_LOCATION` | Optional (Live LLM) | Vertex AI region (e.g., `global` or `asia-south1`). |
+| `KURAL_GEMINI_MODEL` | Optional (Live LLM) | Gemini model ID (default: `gemini-3.5-flash`). |
+| `TZ` | Optional | Container timezone for counter logs and ledger timestamps (default: `Asia/Kolkata`). |
