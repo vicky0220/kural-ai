@@ -336,7 +336,7 @@ def process_transcript(
         wake_word_only=wake_word_only,
         bypass_wake_word=skip_wake,
     )
-    detected_lang = parsed.get("language") or lang
+    detected_lang = lang if (("mic" in (source or "").lower() or "audio" in (source or "").lower()) and lang in vp.SUPPORTED_LANGS) else (parsed.get("language") or lang)
     en_transcript = (parsed.get("english_transcript") or "").strip()
     provider = parsed.get("provider", "offline")
     events = parsed.get("events") or [{"intent": "CHATTER"}]
@@ -783,7 +783,7 @@ async def handle_voice_audio(
         return {"transcript": "", "results": [{"intent": "CHATTER", "status": "too_short"}], "soundbox_text": ""}
 
     t0 = time.time()
-    transcript, detected_lang, stt_provider = vp.transcribe_audio(audio_bytes, audio.filename or "clip.wav")
+    transcript, detected_lang, stt_provider = vp.transcribe_audio(audio_bytes, audio.filename or "clip.wav", language_code=lang)
     t1 = time.time()
 
     if not transcript:
@@ -798,7 +798,7 @@ async def handle_voice_audio(
 
     payload = process_transcript(
         transcript=transcript,
-        lang=detected_lang or lang,
+        lang=lang if (lang in vp.SUPPORTED_LANGS) else (detected_lang or "en-IN"),
         wake_word_only=wake_word_only,
         quiet_mode=quiet_mode,
         source=source,

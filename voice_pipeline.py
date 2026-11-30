@@ -82,7 +82,7 @@ def get_provider_status() -> Dict:
     }
 
 
-def transcribe_audio(audio_bytes: bytes, filename: str = "clip.wav") -> Tuple[str, str, str]:
+def transcribe_audio(audio_bytes: bytes, filename: str = "clip.wav", language_code: Optional[str] = None) -> Tuple[str, str, str]:
     """
     Transcribe audio bytes using Sarvam saaras:v4 (codemix + Kirana keyterms).
     Auto-detects all 10 major Indian languages. Saves last clip to data/last_mic_clip.wav.
@@ -96,16 +96,18 @@ def transcribe_audio(audio_bytes: bytes, filename: str = "clip.wav") -> Tuple[st
     with open(debug_wav, "wb") as f:
         f.write(audio_bytes)
 
+    locked_lang = language_code if (language_code in SUPPORTED_LANGS) else None
     try:
         with open(debug_wav, "rb") as audio_file:
             resp = client.speech_to_text.transcribe(
                 file=audio_file,
                 model="saaras:v4",
+                language_code=locked_lang or "unknown",
                 mode="codemix",
                 keyterms=kb.get_sarvam_keyterms(),
             )
         transcript = (getattr(resp, "transcript", "") or "").strip()
-        lang = getattr(resp, "language_code", None) or "en-IN"
+        lang = locked_lang or getattr(resp, "language_code", None) or "en-IN"
         if lang not in SUPPORTED_LANGS:
             lang = "en-IN"
         print(f"[Kural STT] lang={lang} | transcript='{transcript}'")
