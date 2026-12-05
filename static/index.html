@@ -19,6 +19,7 @@
       --emerald: #10b981;
       --amber: #f59e0b;
       --coral: #ff3b30;
+      --purple: #7c3aed;
       --wa-canvas: #efeae2;
       --wa-green: #00a884;
       --wa-bubble-out: #d9fdd3;
@@ -46,7 +47,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--hairline);
@@ -58,7 +59,7 @@
       flex-wrap: wrap;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .logo-mark {
       width: 32px; height: 32px; border-radius: 9px;
       background: linear-gradient(145deg, #1d1d1f, #3a3a3c);
@@ -69,10 +70,12 @@
 
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 0.73rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
       background: rgba(0, 0, 0, 0.045); color: var(--ink-secondary); border: 1px solid transparent;
     }
     .pill.live { background: rgba(16, 185, 129, 0.12); color: #047857; border-color: rgba(16, 185, 129, 0.25); }
+    .pill.cloud { background: rgba(0, 113, 227, 0.10); color: #005bb5; border-color: rgba(0, 113, 227, 0.24); }
+    .pill.gemini { background: rgba(124, 58, 237, 0.12); color: #6d28d9; border-color: rgba(124, 58, 237, 0.26); }
     .pill.offline { background: rgba(245, 158, 11, 0.14); color: #b45309; border-color: rgba(245, 158, 11, 0.28); }
     .pill.error { background: rgba(255, 59, 48, 0.12); color: #b91c1c; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -85,12 +88,27 @@
       background: var(--surface); color: var(--ink); padding: 6px 13px;
       cursor: pointer; transition: all 0.18s ease;
     }
+    select.store-select {
+      font-weight: 600;
+      border-color: rgba(0, 113, 227, 0.35);
+      background: rgba(0, 113, 227, 0.06);
+      color: #005bb5;
+    }
     button:hover, select:hover { background: #f2f2f7; }
     button:active { transform: scale(0.98); }
     button.primary { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
     button.primary:hover { background: var(--blue-hover); }
     button.dark { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
     button.dark:hover { background: #333336; }
+    button.gemini-btn {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; border-color: transparent; font-weight: 600;
+    }
+    button.gemini-btn:hover { opacity: 0.92; }
+    button.gemini-btn.active {
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+    }
     button.danger-ghost { color: var(--coral); border-color: rgba(255, 59, 48, 0.24); background: rgba(255, 59, 48, 0.05); }
     button.danger-ghost:hover { background: rgba(255, 59, 48, 0.12); }
 
@@ -112,7 +130,7 @@
     .section-kicker {
       font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
       color: var(--ink-tertiary); margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
     /* HomePod-Style Soundbox Hero */
@@ -136,6 +154,8 @@
     }
     .orb-wrap.listening .orb-aura { opacity: 0.7; background: conic-gradient(from 0deg, #10b981, #34d399, #38bdf8, #10b981); animation: spinSlow 5s linear infinite; }
     .orb-wrap.listening .orb-ring { border-color: #34d399; box-shadow: 0 0 18px rgba(52, 211, 153, 0.7); }
+    .orb-wrap.gemini-live .orb-aura { opacity: 0.85; background: conic-gradient(from 0deg, #2563eb, #7c3aed, #06b6d4, #2563eb); animation: spinSlow 2.6s linear infinite; }
+    .orb-wrap.gemini-live .orb-ring { border-color: #a78bfa; box-shadow: 0 0 22px rgba(124, 58, 237, 0.85); }
     .orb-wrap.recording .orb-aura { opacity: 0.85; background: radial-gradient(circle, #ff3b30, #ff9500); animation: breathe 1s ease-in-out infinite; }
     .orb-wrap.recording .orb-ring { border-color: #ff6961; box-shadow: 0 0 22px rgba(255, 59, 48, 0.9); }
     .orb-wrap.speaking .orb-aura { opacity: 0.85; background: conic-gradient(from 0deg, #0071e3, #5ac8fa, #af52de, #0071e3); animation: spinSlow 2.4s linear infinite; }
@@ -145,12 +165,12 @@
     @keyframes breathe { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.08); } }
 
     .hero-title { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.02em; }
-    .hero-sub { font-size: 0.82rem; color: var(--ink-secondary); max-width: 460px; line-height: 1.4; min-height: 20px; }
+    .hero-sub { font-size: 0.82rem; color: var(--ink-secondary); max-width: 480px; line-height: 1.4; min-height: 20px; }
     .hero-en { font-size: 0.76rem; color: var(--blue); font-weight: 600; min-height: 18px; }
 
     .meter-track { width: 220px; height: 5px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); overflow: hidden; }
     .meter-bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #0071e3); transition: width 0.08s linear; }
-    .hero-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+    .hero-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
     .settings-drawer {
       display: none;
       margin-top: 4px;
@@ -202,6 +222,25 @@
     .kpi-label { font-size: 0.7rem; font-weight: 600; color: var(--ink-tertiary); }
     .kpi-val { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 3px; }
     .kpi-sub { font-size: 0.67rem; font-weight: 500; color: var(--ink-tertiary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Pilot Retention & Multi-Store Telemetry Card */
+    .pilot-summary-row {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px;
+    }
+    .pilot-table {
+      width: 100%; border-collapse: collapse; font-size: 0.77rem;
+    }
+    .pilot-table th {
+      text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--ink-tertiary); padding: 6px 8px; border-bottom: 1px solid var(--hairline);
+    }
+    .pilot-table td {
+      padding: 8px; border-bottom: 1px solid rgba(0,0,0,0.045); font-variant-numeric: tabular-nums;
+    }
+    .pilot-table tr:last-child td { border-bottom: none; }
+    .pilot-table tbody tr { cursor: pointer; transition: background 0.15s; }
+    .pilot-table tbody tr:hover { background: #f5f5f9; }
+    .pilot-table tbody tr.active-store-row { background: rgba(0, 113, 227, 0.07); font-weight: 600; }
 
     /* Live Counter Feed */
     .log-list { max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
@@ -388,20 +427,19 @@
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* MOBILE & TABLET LAYOUT: Recorder -> Live Activity -> KPIs -> Scenarios -> WhatsApp */
     @media (max-width: 1060px) {
       main { grid-template-columns: 1fr; padding: 12px; gap: 14px; }
       .bento-col { gap: 12px; }
       .recorder-card { order: 1; }
       .activity-card { order: 2; }
       .kpi-grid { order: 3; }
-      .scenarios-card { order: 4; }
+      .pilot-card { order: 4; }
+      .scenarios-card { order: 5; }
       .phone-stage { position: static; width: 100%; }
     }
 
     @media (max-width: 640px) {
       header { padding: 8px 12px; gap: 8px; }
-      .pill-sqlite { display: none; }
       .top-controls { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-bottom: 2px; }
       .top-controls::-webkit-scrollbar { display: none; }
       .top-controls select, .top-controls button { white-space: nowrap; font-size: 0.75rem; padding: 5px 10px; }
@@ -417,7 +455,6 @@
       .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .scenario-grid { grid-template-columns: 1fr; }
 
-      /* Strip fake iPhone bezel on real mobile screens */
       .iphone-frame {
         width: 100%; height: 540px; min-height: 460px; max-height: 620px;
         background: transparent; padding: 0; border-radius: var(--radius-xl);
@@ -434,11 +471,17 @@
       <div class="logo-mark">🔊</div>
       <span class="brand-title">Kural AI</span>
       <span id="providerBadge" class="pill"><span class="dot"></span> Connecting…</span>
-      <span class="pill pill-sqlite">🔒 Private Local SQLite</span>
+      <span id="dbBadge" class="pill cloud">☁️ Cloud SQL…</span>
     </div>
 
     <div class="top-controls">
-      <select id="langSelect" title="Shop Language (Auto-detects on live mic)">
+      <select id="storeSelect" class="store-select" title="Switch Multi-Tenant Kirana Store" onchange="onStoreChange()">
+        <option value="store_1_chennai">🏪 Lakshmi Stores (Chennai)</option>
+        <option value="store_2_uttarkashi">🏪 Himalaya Kirana (Uttarkashi)</option>
+        <option value="store_3_chennai_main">🏪 Murugan Mart (Chennai Main Rd)</option>
+        <option value="store_4_uttarkashi">🏪 Ganga General Store (Uttarkashi)</option>
+      </select>
+      <select id="langSelect" title="Shop Language">
         <option value="ta-IN">தமிழ் · Tamil / Tanglish</option>
         <option value="hi-IN">हिन्दी · Hindi / Hinglish</option>
         <option value="te-IN">తెలుగు · Telugu</option>
@@ -452,19 +495,18 @@
         <option value="Rainy">🌧️ Rainy Day</option>
       </select>
       <button onclick="downloadSessionLog()">Download Log</button>
-      <button onclick="loadDemoData()">Load Demo</button>
-      <button class="danger-ghost" onclick="clearShopData()">Clear Shop (₹0)</button>
+      <button onclick="loadDemoData()">Reset All</button>
+      <button class="danger-ghost" onclick="clearShopData()">Clear Store (₹0)</button>
     </div>
   </header>
 
   <main>
-    <!-- LEFT COLUMN: Desktop (Recorder -> Scenarios -> KPIs -> Activity) | Mobile (Recorder -> Activity -> KPIs -> Scenarios) -->
     <div class="bento-col">
       <!-- 1. Counter Soundbox Recorder -->
       <section class="card recorder-card">
         <div class="soundbox-hero">
-          <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
-            <span class="section-kicker" style="margin:0;">Kural Counter Soundbox</span>
+          <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span class="section-kicker" style="margin:0;">Kural Counter Soundbox · <span id="activeStoreLabel" style="color:var(--blue);">Lakshmi Stores</span></span>
             <span id="wakeLockStatus" class="pill">Screen Wake: Off</span>
           </div>
 
@@ -476,13 +518,14 @@
           </div>
 
           <div id="boxStatus" class="hero-title">Soundbox Standby</div>
-          <div id="boxSubStatus" class="hero-sub">Tap the orb to power on hands-free listening. Supports Tamil, Hindi, Telugu, Malayalam, Kannada, Marathi & English.</div>
+          <div id="boxSubStatus" class="hero-sub">Power on hands-free listening or launch Gemini Live Audio-to-Audio (Proactive Silent-by-Default).</div>
           <div id="boxEnSub" class="hero-en"></div>
           <div class="meter-track"><div id="micMeter" class="meter-bar"></div></div>
 
           <div class="hero-controls">
-            <button id="powerBtn" class="dark" onclick="toggleSoundboxPower()">Power On Soundbox</button>
-            <button type="button" onclick="document.getElementById('counterSettings').classList.toggle('open')">⚙️ Counter Settings</button>
+            <button id="geminiLiveBtn" class="gemini-btn" onclick="toggleGeminiLive()">⚡ Start Gemini Live (3.8)</button>
+            <button id="powerBtn" class="dark" onclick="toggleSoundboxPower()">Power On VAD Box</button>
+            <button type="button" onclick="document.getElementById('counterSettings').classList.toggle('open')">⚙️ Settings</button>
           </div>
           <div id="counterSettings" class="settings-drawer">
             <label class="ios-switch" title="Require 'Kural' before logging on noisy main roads">
@@ -495,49 +538,7 @@
         </div>
       </section>
 
-      <!-- 2. Quick Dictate & 1-Click Real-Shop Scenarios (moves below Logs & KPIs on mobile) -->
-      <section class="card card-pad scenarios-card" style="display:flex; flex-direction:column; gap:13px;">
-        <div>
-          <div class="section-kicker">Quick Dictate · Wispr Flow Desktop Ready</div>
-          <div class="spotlight">
-            <span>✨</span>
-            <input id="wisprInput" type="text" placeholder="Dictate with Wispr Flow or type in any Indian language…" />
-            <button class="primary" onclick="submitWisprInput()">Send</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-kicker">1-Click Real-Shop Scenarios (Works Offline Too)</div>
-          <div class="scenario-grid">
-            <button class="scenario-btn" onclick="runDemo('Oru Aavin pachai paal, 40 rupees, GPay', 'ta-IN')">
-              <span class="s-title">1. Regular UPI Sale (Stays Silent)</span>
-              <span class="s-desc">Logs ₹40 milk quietly in the background without interrupting the counter.</span>
-            </button>
-            <button class="scenario-btn" onclick="runDemo('40 rupees received on Google Pay', 'ta-IN')">
-              <span class="s-title">2. Prevent Double-Counting UPI Speaker</span>
-              <span class="s-desc">Ignores GPay/Paytm speaker echo so ₹40 isn't logged twice.</span>
-            </button>
-            <button class="scenario-btn" onclick="runDemo('Kural, Anamika do kilo chawal, 140 rupay udhaar', 'hi-IN')">
-              <span class="s-title">3. Hands-Free Credit Entry (Hindi)</span>
-              <span class="s-desc">Logs ₹140 rice credit, confirms aloud in Hindi & sends WhatsApp receipt.</span>
-            </button>
-            <button class="scenario-btn" onclick="runDemo('Kural, Lakshmi 20 rupees thayir, adjust from 40 rupees old paper', 'ta-IN')">
-              <span class="s-title">4. Adjust Against Old Balance (Tamil)</span>
-              <span class="s-desc">Adjusts ₹20 curd against Lakshmi's old-paper balance in Tamil.</span>
-            </button>
-            <button class="scenario-btn" onclick="runDemo('Nallennai half liter illai ma, stock kaali', 'ta-IN')">
-              <span class="s-title">5. Track Missed Sales (Out of Stock)</span>
-              <span class="s-desc">Quietly records ₹210 lost demand & alerts owner in 9 PM WhatsApp digest.</span>
-            </button>
-            <button class="scenario-btn" onclick="runDemo('Kural, Karthik 200 rupees udhaar', 'ta-IN')">
-              <span class="s-title">6. Duplicate Name Safety Check</span>
-              <span class="s-desc">Pauses & asks aloud: "2nd Street Karthik or Auto Karthik?"</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. 4-KPI Bento Strip -->
+      <!-- 2. 4-KPI Bento Strip -->
       <section class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Today Sales</div>
@@ -558,11 +559,82 @@
         </div>
       </section>
 
-      <!-- 4. Live Counter Transcript Feed (sits immediately under Recorder on mobile) -->
+      <!-- 3. Multi-Store Pilot Retention & Echo Telemetry (Cloud SQL) -->
+      <section class="card card-pad pilot-card">
+        <div class="section-kicker">
+          <span>Multi-Store Pilot Retention & UPI Echo Telemetry</span>
+          <button style="font-size:0.7rem; padding:3px 10px;" onclick="fetchPilotRetention()">↻ Refresh</button>
+        </div>
+        <div id="pilotSummaryRow" class="pilot-summary-row">
+          <span class="pill cloud">Loading Cloud SQL telemetry…</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="pilot-table">
+            <thead>
+              <tr>
+                <th>Pilot Store</th>
+                <th>City</th>
+                <th>Active Days</th>
+                <th>Txns</th>
+                <th>UPI Echoes Blocked</th>
+                <th>Overrides</th>
+                <th>Udhaar Recovered</th>
+              </tr>
+            </thead>
+            <tbody id="pilotTableBody">
+              <tr><td colspan="7" style="color:var(--ink-tertiary);">Fetching multi-store metrics…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Quick Dictate & 1-Click Real-Shop Scenarios -->
+      <section class="card card-pad scenarios-card" style="display:flex; flex-direction:column; gap:13px;">
+        <div>
+          <div class="section-kicker">Quick Dictate · Instant Counter Test</div>
+          <div class="spotlight">
+            <span>✨</span>
+            <input id="wisprInput" type="text" placeholder="Dictate or type in Tamil, Hindi, Tanglish, Hinglish, or English…" />
+            <button class="primary" onclick="submitWisprInput()">Send</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-kicker">1-Click Real-Shop Scenarios (Tenant-Isolated per Store)</div>
+          <div class="scenario-grid">
+            <button class="scenario-btn" onclick="runDemo('Oru Aavin pachai paal, 40 rupees, GPay', 'ta-IN')">
+              <span class="s-title">1. Regular UPI Sale (Stays Silent)</span>
+              <span class="s-desc">Logs ₹40 milk quietly in Cloud SQL without interrupting the counter.</span>
+            </button>
+            <button class="scenario-btn" onclick="runDemo('40 rupees received on Google Pay', 'ta-IN')">
+              <span class="s-title">2. Block UPI Soundbox Echo</span>
+              <span class="s-desc">Ignores GPay/Paytm speaker echo & increments Echoes Blocked telemetry.</span>
+            </button>
+            <button class="scenario-btn" onclick="runDemo('Kural, Anamika do kilo chawal, 140 rupay udhaar', 'hi-IN')">
+              <span class="s-title">3. Hands-Free Credit Entry (Hindi)</span>
+              <span class="s-desc">Logs ₹140 rice credit, confirms aloud in Hindi & sends WhatsApp receipt.</span>
+            </button>
+            <button class="scenario-btn" onclick="runDemo('Kural, Lakshmi 20 rupees thayir, adjust from 40 rupees old paper', 'ta-IN')">
+              <span class="s-title">4. Adjust Against Old Balance (Tamil)</span>
+              <span class="s-desc">Adjusts ₹20 curd against Lakshmi's old-paper balance atomically.</span>
+            </button>
+            <button class="scenario-btn" onclick="runDemo('Nallennai half liter illai ma, stock kaali', 'ta-IN')">
+              <span class="s-title">5. Track Missed Sales (Out of Stock)</span>
+              <span class="s-desc">Quietly records ₹210 lost demand & alerts owner in 9 PM WhatsApp digest.</span>
+            </button>
+            <button class="scenario-btn" onclick="runDemo('Kural, Karthik 200 rupees udhaar', 'ta-IN')">
+              <span class="s-title">6. Duplicate Name Safety Check</span>
+              <span class="s-desc">Pauses & asks aloud: "2nd Street Karthik or Auto Karthik?"</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Live Counter Transcript Feed -->
       <section class="card card-pad activity-card">
         <div class="section-kicker">
           <span>Live Counter Activity</span>
-          <span style="font-weight:500;">Silent & Spoken Log</span>
+          <span style="font-weight:500;">Silent & Spoken Audit Log</span>
         </div>
         <div id="counterLog" class="log-list">
           <div style="font-size:0.79rem; color:var(--ink-tertiary);">Waiting for counter audio or scenario tap…</div>
@@ -624,13 +696,16 @@
   <div id="toast"></div>
 
   <script>
+    let activeStoreId = "store_1_chennai";
+    let storesCatalog = [];
     let ws = null;
     let activeWaTab = "owner";
     let allWaMessages = [];
     const voiceScriptStore = new Map();
 
+    // Legacy VAD Soundbox state
     let soundboxOn = false;
-    let isSpeakingOut = false; // Mic Echo Lock while Soundbox speaks
+    let isSpeakingOut = false;
     let wakeLock = null;
     let mediaStream = null;
     let audioCtx = null;
@@ -642,6 +717,16 @@
     let speechStartMs = 0;
     let lastVoiceMs = 0;
     let offlineAudioQueue = [];
+
+    // Gemini Live Audio-to-Audio WebSocket state
+    let geminiLiveOn = false;
+    let liveWs = null;
+    let liveStream = null;
+    let liveInputCtx = null;
+    let liveProcessor = null;
+    let livePlayCtx = null;
+    let liveNextPlayTime = 0;
+    let liveActiveSources = [];
 
     let waFixActive = false;
     let waFixBuffers = [];
@@ -663,6 +748,7 @@
       updatePhoneClock();
       setInterval(updatePhoneClock, 30000);
       fetchInitialState();
+      fetchPilotRetention();
       connectWebSocket();
 
       document.getElementById("wisprInput").addEventListener("keydown", (e) => {
@@ -673,12 +759,57 @@
       });
     });
 
+    function populateStoreDropdown(stores) {
+      if (!stores || !stores.length) return;
+      storesCatalog = stores;
+      const sel = document.getElementById("storeSelect");
+      const current = activeStoreId;
+      sel.innerHTML = stores.map((s) =>
+        `<option value="${escapeHtml(s.store_id)}">🏪 ${escapeHtml(s.name)}</option>`
+      ).join("");
+      sel.value = current;
+      const found = stores.find((s) => s.store_id === current);
+      if (found) document.getElementById("activeStoreLabel").textContent = found.name;
+    }
+
+    function onStoreChange(overrideStoreId) {
+      const sel = document.getElementById("storeSelect");
+      if (overrideStoreId) sel.value = overrideStoreId;
+      activeStoreId = sel.value;
+      const found = storesCatalog.find((s) => s.store_id === activeStoreId);
+      if (found) {
+        document.getElementById("activeStoreLabel").textContent = found.name;
+        if (found.default_language) {
+          document.getElementById("langSelect").value = found.default_language;
+        }
+      }
+      if (geminiLiveOn) stopGeminiLive();
+      if (ws) { try { ws.close(); } catch {} }
+      fetchInitialState();
+      fetchPilotRetention();
+      showToast(`Switched to ${found ? found.name : activeStoreId}`);
+    }
+
+    function updateDbBadge(dbStatus) {
+      const el = document.getElementById("dbBadge");
+      if (!el || !dbStatus) return;
+      if (dbStatus.backend === "postgresql") {
+        el.className = "pill cloud";
+        el.textContent = "☁️ Cloud SQL PostgreSQL";
+      } else {
+        el.className = "pill";
+        el.textContent = "🔒 Local SQLite WAL";
+      }
+    }
+
     async function fetchInitialState() {
       try {
-        const res = await fetch("/api/state");
+        const res = await fetch(`/api/state?store_id=${encodeURIComponent(activeStoreId)}`);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         updateProviderBadge(data.provider_status);
+        updateDbBadge(data.db_status);
+        populateStoreDropdown(data.stores);
         allWaMessages = data.whatsapp_messages || [];
         renderWaMessages();
         updateKpis(data.summary);
@@ -691,14 +822,51 @@
       }
     }
 
+    async function fetchPilotRetention() {
+      try {
+        const res = await fetch("/api/pilot-retention");
+        if (!res.ok) return;
+        const rep = await res.json();
+        updateDbBadge(rep.db_status);
+
+        const summaryRow = document.getElementById("pilotSummaryRow");
+        summaryRow.innerHTML = `
+          <span class="pill live">Active Stores: ${rep.active_stores}/${rep.total_stores}</span>
+          <span class="pill cloud">Total Txns: ${rep.total_txns_logged}</span>
+          <span class="pill gemini">UPI Echoes Blocked: ${rep.total_echoes_rejected} (100% Benchmark)</span>
+          <span class="pill">Override Rate: ${rep.overall_override_rate_pct}%</span>
+          <span class="pill">Udhaar Recovered: ₹${Math.round(rep.total_udhaar_recovered_inr || 0)}</span>
+        `;
+
+        const tbody = document.getElementById("pilotTableBody");
+        tbody.innerHTML = (rep.stores || []).map((s) => `
+          <tr class="${s.store_id === activeStoreId ? "active-store-row" : ""}" onclick="onStoreChange('${escapeHtml(s.store_id)}')" title="Click to switch to this store">
+            <td>${escapeHtml(s.name)}</td>
+            <td>${escapeHtml(s.city)}</td>
+            <td>${s.active_days}d</td>
+            <td>${s.txns_logged}</td>
+            <td>${s.echoes_rejected}</td>
+            <td>${s.human_overrides} (${s.override_rate_pct}%)</td>
+            <td>₹${Math.round(s.udhaar_recovered_inr || 0)}</td>
+          </tr>
+        `).join("");
+      } catch (e) {}
+    }
+
     function connectWebSocket() {
       try {
         const proto = location.protocol === "https:" ? "wss" : "ws";
-        ws = new WebSocket(`${proto}://${location.host}/ws/live`);
+        ws = new WebSocket(`${proto}://${location.host}/ws/live?store_id=${encodeURIComponent(activeStoreId)}`);
         ws.onmessage = (event) => {
           const data = JSON.parse(event.data);
+          if (data.store_id && data.store_id !== activeStoreId) {
+            fetchPilotRetention();
+            return;
+          }
           if (data.type === "init") {
             updateProviderBadge(data.provider_status);
+            updateDbBadge(data.db_status);
+            populateStoreDropdown(data.stores);
             allWaMessages = data.whatsapp_messages || [];
             renderWaMessages();
             updateKpis(data.summary);
@@ -714,6 +882,7 @@
               renderQuickbar(data.state.customers || []);
               renderLogs(data.state.session_logs || []);
             }
+            fetchPilotRetention();
           } else if (data.type === "whatsapp_push") {
             if (data.message) {
               pushUniqueWa(data.message);
@@ -725,6 +894,7 @@
               updateKpis(data.state.summary);
               renderQuickbar(data.state.customers || []);
             }
+            fetchPilotRetention();
           } else if (data.type === "reset") {
             allWaMessages = [];
             renderWaMessages();
@@ -733,6 +903,7 @@
               renderQuickbar(data.state.customers || []);
               renderLogs([]);
             }
+            fetchPilotRetention();
           }
         };
         ws.onclose = () => setTimeout(connectWebSocket, 3000);
@@ -744,7 +915,7 @@
       if (!status) return;
       if (status.mode === "live") {
         el.className = "pill live";
-        el.innerHTML = `<span class="dot"></span> Live · Sarvam + ${escapeHtml(status.gemini_model)}`;
+        el.innerHTML = `<span class="dot"></span> Live · Gemini + Vertex AI`;
       } else {
         el.className = "pill offline";
         el.innerHTML = `<span class="dot"></span> Offline Demo Mode`;
@@ -772,6 +943,134 @@
       `;
     }
 
+    // ---- GEMINI LIVE API (Bidirectional 16kHz -> 24kHz PCM + Proactive Audio) ----
+    async function toggleGeminiLive() {
+      if (geminiLiveOn) stopGeminiLive();
+      else await startGeminiLive();
+    }
+
+    function stopLivePlayback() {
+      liveActiveSources.forEach((src) => { try { src.stop(); } catch {} });
+      liveActiveSources = [];
+      if (livePlayCtx) liveNextPlayTime = livePlayCtx.currentTime;
+    }
+
+    function playPcm24kChunk(b64, sampleRate = 24000) {
+      if (!livePlayCtx) livePlayCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate });
+      if (livePlayCtx.state === "suspended") livePlayCtx.resume();
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const int16 = new Int16Array(bytes.buffer);
+      const float32 = new Float32Array(int16.length);
+      for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768.0;
+
+      const buf = livePlayCtx.createBuffer(1, float32.length, sampleRate);
+      buf.getChannelData(0).set(float32);
+      const src = livePlayCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(livePlayCtx.destination);
+      const startAt = Math.max(livePlayCtx.currentTime, liveNextPlayTime);
+      src.start(startAt);
+      liveNextPlayTime = startAt + buf.duration;
+      liveActiveSources.push(src);
+      src.onended = () => { liveActiveSources = liveActiveSources.filter((s) => s !== src); };
+    }
+
+    async function startGeminiLive() {
+      if (soundboxOn) stopSoundbox();
+      const btn = document.getElementById("geminiLiveBtn");
+      const lang = document.getElementById("langSelect").value;
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const url = `${proto}://${location.host}/ws/gemini-live?store_id=${encodeURIComponent(activeStoreId)}&lang=${encodeURIComponent(lang)}`;
+
+      setOrbState("calibrating", "Connecting to Gemini Live (3.8)…", "Opening bidirectional audio-to-audio session on Vertex AI…", "");
+      try {
+        liveStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
+        liveWs = new WebSocket(url);
+        liveWs.onopen = () => {
+          geminiLiveOn = true;
+          btn.classList.add("active");
+          btn.textContent = "⏹ Stop Gemini Live";
+          acquireWakeLock();
+
+          liveInputCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = liveInputCtx.createMediaStreamSource(liveStream);
+          liveProcessor = liveInputCtx.createScriptProcessor(4096, 1, 1);
+          const ratio = liveInputCtx.sampleRate / 16000;
+
+          liveProcessor.onaudioprocess = (e) => {
+            if (!geminiLiveOn || !liveWs || liveWs.readyState !== WebSocket.OPEN) return;
+            const input = e.inputBuffer.getChannelData(0);
+            let sum = 0;
+            for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+            const rms = Math.sqrt(sum / input.length);
+            document.getElementById("micMeter").style.width = `${Math.min(100, Math.round(rms * 650))}%`;
+
+            const outLen = Math.floor(input.length / ratio);
+            const pcm = new Int16Array(outLen);
+            for (let i = 0; i < outLen; i++) {
+              const s = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)]));
+              pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+            }
+            liveWs.send(pcm.buffer);
+          };
+          source.connect(liveProcessor);
+          liveProcessor.connect(liveInputCtx.destination);
+        };
+
+        liveWs.onmessage = (event) => {
+          const msg = JSON.parse(event.data);
+          if (msg.type === "live_ready") {
+            setOrbState("gemini-live", `Gemini Live Active (${msg.model})`, `Silent-by-Default listening for ${msg.store_name}. Speak in Tamil/Hindi/English.`, "Proactive Audio + Deterministic SQL Tools");
+            showToast(`Gemini Live connected (${msg.model})`);
+          } else if (msg.type === "input_transcript") {
+            document.getElementById("boxSubStatus").textContent = `Heard: "${msg.text}"`;
+          } else if (msg.type === "output_transcript") {
+            document.getElementById("boxEnSub").textContent = `Soundbox: ${msg.text}`;
+          } else if (msg.type === "tool_call") {
+            showToast(`SQL Tool: ${msg.tool} (${msg.result?.status || "ok"})`);
+            if (msg.state) {
+              updateKpis(msg.state.summary);
+              renderQuickbar(msg.state.customers || []);
+              renderLogs(msg.state.session_logs || []);
+            }
+            fetchPilotRetention();
+          } else if (msg.type === "audio" && msg.data) {
+            playPcm24kChunk(msg.data, msg.sample_rate || 24000);
+          } else if (msg.type === "interrupted") {
+            stopLivePlayback();
+          } else if (msg.type === "live_error") {
+            showToast(`Gemini Live error: ${msg.error}`);
+            stopGeminiLive();
+          }
+        };
+
+        liveWs.onclose = () => { if (geminiLiveOn) stopGeminiLive(); };
+      } catch (err) {
+        showToast("Mic blocked or Gemini Live unavailable");
+        stopGeminiLive();
+      }
+    }
+
+    function stopGeminiLive() {
+      geminiLiveOn = false;
+      stopLivePlayback();
+      if (liveProcessor) { liveProcessor.disconnect(); liveProcessor = null; }
+      if (liveInputCtx) { liveInputCtx.close().catch(() => {}); liveInputCtx = null; }
+      if (liveStream) { liveStream.getTracks().forEach((t) => t.stop()); liveStream = null; }
+      if (liveWs) { try { liveWs.close(); } catch {} liveWs = null; }
+      releaseWakeLock();
+      const btn = document.getElementById("geminiLiveBtn");
+      btn.classList.remove("active");
+      btn.textContent = "⚡ Start Gemini Live (3.8)";
+      document.getElementById("micMeter").style.width = "0%";
+      setOrbState("", "Soundbox Standby", "Gemini Live session closed.");
+    }
+
+    // ---- Wake Lock & Legacy Adaptive VAD Soundbox ----
     async function acquireWakeLock() {
       const badge = document.getElementById("wakeLockStatus");
       if (!("wakeLock" in navigator)) { badge.textContent = "Screen Wake: N/A"; return; }
@@ -788,6 +1087,7 @@
     }
 
     async function toggleSoundboxPower() {
+      if (geminiLiveOn) { stopGeminiLive(); return; }
       if (soundboxOn) stopSoundbox();
       else await startSoundbox();
     }
@@ -809,7 +1109,7 @@
         const calibStart = Date.now();
 
         setOrbState("calibrating", "Calibrating Room Noise…", "Stay quiet for 1.5s so Kural adapts to street & fan noise.", "");
-        document.getElementById("powerBtn").textContent = "Power Off Soundbox";
+        document.getElementById("powerBtn").textContent = "Power Off VAD Box";
         acquireWakeLock();
 
         processorNode.onaudioprocess = (e) => {
@@ -849,7 +1149,7 @@
               isCapturingSpeech = true;
               speechBuffers = [];
               speechStartMs = now;
-              setOrbState("recording", "Capturing Speech…", "Auto-sends after 1.5s pause (max 15s).");
+              setOrbState("recording", "Capturing Speech…", "Auto-sends after 1.5s pause (max 13s).");
             }
             lastVoiceMs = now;
             speechBuffers.push(copy);
@@ -888,7 +1188,7 @@
       if (mediaStream) { mediaStream.getTracks().forEach((t) => t.stop()); mediaStream = null; }
       releaseWakeLock();
       document.getElementById("micMeter").style.width = "0%";
-      document.getElementById("powerBtn").textContent = "Power On Soundbox";
+      document.getElementById("powerBtn").textContent = "Power On VAD Box";
       setOrbState("", "Soundbox Standby", "Microphone off. Tap the orb to resume.");
     }
 
@@ -938,6 +1238,7 @@
       fd.append("quiet_mode", document.getElementById("quietModeToggle").checked);
       fd.append("source", source);
       fd.append("weather", document.getElementById("weatherSelect").value);
+      fd.append("store_id", activeStoreId);
 
       try {
         const res = await fetch("/api/voice-audio", { method: "POST", body: fd });
@@ -973,13 +1274,14 @@
             weather: document.getElementById("weatherSelect").value,
             bypass_wake_word: source !== "soundbox",
             tts_enabled: true,
+            store_id: activeStoreId,
           }),
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         handleVoiceResponse(data);
       } catch {
-        showToast("Request failed — check uvicorn terminal");
+        showToast("Request failed — check Cloud Run logs");
       }
     }
 
@@ -994,6 +1296,8 @@
         renderQuickbar(data.state.customers || []);
         renderLogs(data.state.session_logs || []);
       }
+      fetchPilotRetention();
+
       const intent = data.results && data.results[0] ? data.results[0].intent : "CHATTER";
       if (data.note) {
         document.getElementById("boxSubStatus").textContent = data.note;
@@ -1059,9 +1363,10 @@
       const lang = document.getElementById("langSelect").value;
       const weather = document.getElementById("weatherSelect").value;
       try {
-        const res = await fetch(`/api/closing-digest?lang=${encodeURIComponent(lang)}&weather=${encodeURIComponent(weather)}`, { method: "POST" });
+        const res = await fetch(`/api/closing-digest?lang=${encodeURIComponent(lang)}&weather=${encodeURIComponent(weather)}&store_id=${encodeURIComponent(activeStoreId)}`, { method: "POST" });
         const data = await res.json();
         if (data.message) { pushUniqueWa(data.message); switchWaTab("owner"); }
+        fetchPilotRetention();
       } catch { showToast("Could not generate digest"); }
     }
 
@@ -1069,7 +1374,7 @@
       const lang = name.toLowerCase() === "anamika" ? "hi-IN" : document.getElementById("langSelect").value;
       showToast(`Preparing polite reminder for ${name}…`);
       try {
-        const res = await fetch(`/api/send-reminder/${encodeURIComponent(name)}?lang=${encodeURIComponent(lang)}`, { method: "POST" });
+        const res = await fetch(`/api/send-reminder/${encodeURIComponent(name)}?lang=${encodeURIComponent(lang)}&store_id=${encodeURIComponent(activeStoreId)}`, { method: "POST" });
         const data = await res.json();
         if (!res.ok) { showToast(data.detail || "No pending udhaar"); return; }
         if (data.message) { pushUniqueWa(data.message); switchWaTab("customer"); }
@@ -1080,7 +1385,7 @@
       const lang = document.getElementById("langSelect").value;
       showToast("Sending GSTR-1 Table 12 CSV to Auditor…");
       try {
-        const res = await fetch(`/api/trigger-gst-whatsapp?lang=${encodeURIComponent(lang)}`, { method: "POST" });
+        const res = await fetch(`/api/trigger-gst-whatsapp?lang=${encodeURIComponent(lang)}&store_id=${encodeURIComponent(activeStoreId)}`, { method: "POST" });
         const data = await res.json();
         if (data.message) { pushUniqueWa(data.message); switchWaTab("auditor"); }
       } catch { showToast("GST export failed"); }
@@ -1165,8 +1470,11 @@
           ? `<div class="wa-en"><strong>EN:</strong> ${escapeHtml(m.english_translation)}</div>`
           : "";
 
+        const attachUrl = m.attachment
+          ? `${m.attachment.download_url}${m.attachment.download_url.includes("?") ? "&" : "?"}store_id=${encodeURIComponent(activeStoreId)}`
+          : "";
         const attachHtml = m.attachment
-          ? `<br><a class="wa-attach" href="${m.attachment.download_url}" download>📎 Download ${escapeHtml(m.attachment.filename)}</a>`
+          ? `<br><a class="wa-attach" href="${attachUrl}" download>📎 Download ${escapeHtml(m.attachment.filename)}</a>`
           : "";
 
         return `
@@ -1226,19 +1534,19 @@
     }
 
     function downloadSessionLog() {
-      window.location.href = "/api/export-session-log";
+      window.location.href = `/api/export-session-log?store_id=${encodeURIComponent(activeStoreId)}`;
     }
 
     async function clearShopData() {
-      if (!confirm("Clear all sales, udhaar, and customers to ₹0 for a fresh shop test?")) return;
-      await fetch("/api/clear-shop", { method: "POST" });
-      showToast("Shop cleared to ₹0");
+      if (!confirm(`Clear sales, udhaar, and customers to ₹0 for ${activeStoreId} only?`)) return;
+      await fetch(`/api/clear-shop?store_id=${encodeURIComponent(activeStoreId)}`, { method: "POST" });
+      showToast(`Cleared ${activeStoreId} to ₹0`);
     }
 
     async function loadDemoData() {
-      if (!confirm("Reset to ₹0 with both Karthiks (2nd Street & Auto Karthik) ready for duplicate-name check?")) return;
-      await fetch("/api/reset-demo", { method: "POST" });
-      showToast("Clean demo loaded (₹0)");
+      if (!confirm("Reset all 4 pilot stores to ₹0 with clean seed customers?")) return;
+      await fetch(`/api/reset-demo?store_id=${encodeURIComponent(activeStoreId)}`, { method: "POST" });
+      showToast("All 4 pilot stores reset cleanly");
     }
   </script>
 </body>

@@ -1,0 +1,141 @@
+{
+  "summary": {
+    "store_id": "store_2_uttarkashi",
+    "upi_echo_rejection_pct": 100.0,
+    "intent_accuracy_pct": 100.0,
+    "amount_accuracy_pct": 100.0,
+    "echo_passed": "6/6",
+    "intent_passed": "16/16",
+    "amount_passed": "6/6"
+  },
+  "cases": [
+    {
+      "transcript": "Aavin milk 1 packet 30 rupees cash",
+      "lang": "ta-IN",
+      "expected": "SALE",
+      "got": "SALE",
+      "amount": 30.0,
+      "pass": true
+    },
+    {
+      "transcript": "Paytm par 30 rupaye prapt hue",
+      "lang": "hi-IN",
+      "expected": "UPI_CONFIRMATION_ECHO",
+      "got": "UPI_CONFIRMATION_ECHO",
+      "amount": 30.0,
+      "pass": true
+    },
+    {
+      "transcript": "500 gram sugar 25 rupees UPI",
+      "lang": "en-IN",
+      "expected": "SALE",
+      "got": "SALE",
+      "amount": 25.0,
+      "pass": true
+    },
+    {
+      "transcript": "Received 25 rupees on Google Pay",
+      "lang": "en-IN",
+      "expected": "UPI_CONFIRMATION_ECHO",
+      "got": "UPI_CONFIRMATION_ECHO",
+      "amount": 25.0,
+      "pass": true
+    },
+    {
+      "transcript": "Rendu packet thayir 40 roobai cash",
+      "lang": "ta-IN",
+      "expected": "SALE",
+      "got": "SALE",
+      "amount": 40.0,
+      "pass": true
+    },
+    {
+      "transcript": "40 ரூபாய் பெறப்பட்டது PhonePe",
+      "lang": "ta-IN",
+      "expected": "UPI_CONFIRMATION_ECHO",
+      "got": "UPI_CONFIRMATION_ECHO",
+      "amount": 40.0,
+      "pass": true
+    },
+    {
+      "transcript": "Ek kilo chawal 65 rupaye UPI",
+      "lang": "hi-IN",
+      "expected": "SALE",
+      "got": "SALE",
+      "amount": 65.0,
+      "pass": true
+    },
+    {
+      "transcript": "PhonePe par 65 rupaye prapt hue",
+      "lang": "hi-IN",
+      "expected": "UPI_CONFIRMATION_ECHO",
+      "got": "UPI_CONFIRMATION_ECHO",
+      "amount": 65.0,
+      "pass": true
+    },
+    {
+      "transcript": "Paytm par 120 rupaye prapt hue",
+      "lang": "hi-IN",
+      "expected": "UPI_CONFIRMATION_ECHO",
+      "got": "UPI_CONFIRMATION_ECHO",
+      "amount": null,
+      "pass": true
+    },
+    {
+      "transcript": "GPay 85 rupees received",
+      "lang": "en-IN",
+      "expected": "UPI_CONFIRMATION_ECHO",
+      "got": "UPI_CONFIRMATION_ECHO",
+      "amount": null,
+      "pass": true
+    },
+    {
+      "transcript": "Anamika 120 rupees toor dal udhaar",
+      "lang": "hi-IN",
+      "expected": "CREDIT_UDHAAR",
+      "got": "CREDIT_UDHAAR",
+      "amount": 120.0,
+      "pass": true
+    },
+    {
+      "transcript": "40 rupees paal, 500 note, 460 balance eduthuko",
+      "lang": "ta-IN",
+      "expected": "SALE",
+      "got": "SALE",
+      "amount": 40.0,
+      "pass": true
+    },
+    {
+      "transcript": "Vengayam evlo kilo? 40 rupees",
+      "lang": "ta-IN",
+      "expected": "PRICE_INQUIRY",
+      "got": "PRICE_INQUIRY",
+      "amount": null,
+      "pass": true
+    },
+    {
+      "transcript": "House rent 15000 rupees paid today",
+      "lang": "en-IN",
+      "expected": "CHATTER",
+      "got": "CHATTER",
+      "amount": null,
+      "pass": true
+    },
+    {
+      "transcript": "Petrol 500 rupees full tank",
+      "lang": "en-IN",
+      "expected": "CHATTER",
+      "got": "CHATTER",
+      "amount": null,
+      "pass": true
+    },
+    {
+      "transcript": "Aavin green milk stock kaali illai",
+      "lang": "ta-IN",
+      "expected": "LOST_SALE",
+      "got": "LOST_SALE",
+      "amount": null,
+      "pass": true
+    }
+  ]
+}

@@ -9,7 +9,7 @@ from typing import Dict
 
 import kirana_kb as kb
 
-
+import gemini_live
 def _now_time() -> str:
     return datetime.now().strftime("%I:%M %p")
 

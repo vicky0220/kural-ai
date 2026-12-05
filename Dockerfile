@@ -12,7 +12,7 @@ RUN python -m pip install --no-cache-dir --upgrade pip && \
     python -m pip install --no-cache-dir -r requirements.txt && \
     python -c "import uvicorn, fastapi; print('Dependencies verified OK')"
 
-COPY kirana_kb.py ledger.py whatsapp_builder.py voice_pipeline.py main.py smoke_test.py ./
+COPY kirana_kb.py ledger.py whatsapp_builder.py voice_pipeline.py gemini_live.py main.py smoke_test.py ./
 COPY static/ ./static/
 
 RUN mkdir -p /app/data
